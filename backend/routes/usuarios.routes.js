@@ -14,6 +14,19 @@ router.get('/usuarios', verificarToken, soloAdmins, (req, res) => {
   });
 });
 
+// GET /api/usuarios/:id - Datos de una cuenta para edición administrativa
+router.get('/usuarios/:id', verificarToken, soloAdmins, (req, res) => {
+  const userId = Number(req.params.id);
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    return res.status(400).json({ mensaje: 'ID inválido' });
+  }
+  db.query('SELECT id, nombre, email, rol, activo FROM usuarios WHERE id = ?', [userId], (err, results) => {
+    if (err) return res.status(500).json({ mensaje: 'Error al buscar usuario' });
+    if (results.length === 0) return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    res.json(results[0]);
+  });
+});
+
 // GET /api/perfil - Datos del usuario logueado
 router.get('/perfil', verificarToken, (req, res) => {
   const userId = req.usuario.id;
@@ -36,6 +49,9 @@ router.post('/usuarios', verificarToken, soloAdmins, async (req, res) => {
 
   if (!nombre || !email || !password || !rol) {
     return res.status(400).json({ mensaje: 'Todos los campos son obligatorios' });
+  }
+  if (!['admin', 'vendedor'].includes(rol)) {
+    return res.status(400).json({ mensaje: 'Rol inválido' });
   }
 
   db.query('SELECT * FROM usuarios WHERE email = ?', [email], async (err, results) => {
@@ -82,11 +98,14 @@ router.put('/mi-perfil', verificarToken, async (req, res) => {
 
 // PUT /api/usuarios/:id - Editar usuario (admin)
 router.put('/usuarios/:id', verificarToken, soloAdmins, async (req, res) => {
-  const userId = parseInt(req.params.id);
+  const userId = Number(req.params.id);
   const { nombre, email, password, rol } = req.body;
 
-  if (isNaN(userId)) {
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
     return res.status(400).json({ mensaje: 'ID inválido' });
+  }
+  if (rol !== undefined && !['admin', 'vendedor'].includes(rol)) {
+    return res.status(400).json({ mensaje: 'Rol inválido' });
   }
 
   const campos = [];
@@ -130,7 +149,10 @@ router.put('/usuarios/:id', verificarToken, soloAdmins, async (req, res) => {
 
 // DELETE /api/usuarios/:id - Desactivar usuario (soft delete)
 router.delete('/usuarios/:id', verificarToken, soloAdmins, (req, res) => {
-  const userId = parseInt(req.params.id);
+  const userId = Number(req.params.id);
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    return res.status(400).json({ mensaje: 'ID inválido' });
+  }
   const sql = 'UPDATE usuarios SET activo = false WHERE id = ?';
 
   db.query(sql, [userId], (err) => {

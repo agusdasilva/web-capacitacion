@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CommonModule } from '@angular/common';
+import { of } from 'rxjs';
+import { GuiasService } from '../../services/guias.service';
 
 import { ListadoGuiasComponent } from './listado-guias.component';
 
@@ -8,7 +11,9 @@ describe('ListadoGuiasComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ListadoGuiasComponent]
+      declarations: [ListadoGuiasComponent],
+      imports: [CommonModule],
+      providers: [{provide: GuiasService, useValue: {listar: () => of([])}}]
     })
     .compileComponents();
 

@@ -1,0 +1,106 @@
+@media (max-width: 66rem) {
+  .workspace:not(.directory-view) {
+    grid-template-columns: clamp(12rem, 29vw, 16rem) minmax(0, 1fr);
+  }
+
+  .workspace:not(.directory-view) .client-panel,
+  .workspace[data-pane='client']:not(.directory-view) .chat {
+    display: none;
+  }
+
+  .workspace[data-pane='client']:not(.directory-view) .client-panel {
+    display: flex;
+  }
+
+  .show-client, .workspace:not(.directory-view) .close-client {
+    display: inline-flex;
+  }
+
+  .directory-location {
+    display: none;
+  }
+}
+
+@media (max-width: 44rem) {
+  .crm-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0;
+    padding: 0.35rem 0.75rem 0;
+  }
+
+  .brand-logo {
+    width: 7.5rem;
+  }
+
+  .main-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .header-tools {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .profile-name, .profile-button > .chevron {
+    display: none;
+  }
+
+  .header-menu {
+    position: static;
+  }
+
+  .dropdown {
+    top: 3rem;
+    right: 0.75rem;
+  }
+
+  .workspace, .workspace.directory-view {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .workspace .list-pane, .workspace .chat, .workspace .client-panel {
+    flex: 1;
+    border: 0;
+  }
+
+  .workspace[data-pane='list'] .chat,
+  .workspace[data-pane='list'] .client-panel,
+  .workspace[data-pane='chat'] .list-pane,
+  .workspace[data-pane='chat'] .client-panel,
+  .workspace[data-pane='client'] .list-pane {
+    display: none;
+  }
+
+  .workspace[data-pane='client'] .client-panel {
+    display: flex;
+  }
+
+  .workspace[data-pane='chat'] .mobile-back,
+  .workspace[data-pane='client'] .close-client {
+    display: inline-flex;
+  }
+
+  .chat-heading {
+    flex-wrap: wrap;
+  }
+
+  .chat-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .chat-actions select {
+    max-width: min(37%, 10.5rem);
+  }
+
+  .directory-type {
+    flex-basis: auto;
+  }
+
+  input, select, textarea {
+    font-size: 1rem;
+  }
+}

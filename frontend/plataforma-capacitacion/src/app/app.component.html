@@ -1,5 +1,5 @@
 <app-loading></app-loading>
-<app-navbar></app-navbar>
+<app-navbar *ngIf="!isDemo" [showSessionControls]="showSessionControls"></app-navbar>
 <main class="app-content">
     <router-outlet></router-outlet>
 </main>

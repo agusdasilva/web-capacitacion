@@ -2,7 +2,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #232323; /* fondo negro */
+  background-color: var(--color-header);
   border-bottom: 1px solid #333;
   padding: 1rem 2rem;
   position: sticky;

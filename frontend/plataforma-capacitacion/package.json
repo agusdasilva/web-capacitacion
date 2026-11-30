@@ -4,6 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "demo": "ng serve --configuration demo --host 127.0.0.1 --port 4200 --proxy-config proxy.demo.json --serve-path /",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
