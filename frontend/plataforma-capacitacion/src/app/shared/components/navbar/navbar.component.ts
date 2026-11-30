@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -8,6 +8,8 @@ import { AuthService } from '../../../core/services/auth.service';
   standalone: false
 })
 export class NavbarComponent {
+  @Input() showSessionControls = false;
+
   constructor(public auth: AuthService) {}
 
   logout() {

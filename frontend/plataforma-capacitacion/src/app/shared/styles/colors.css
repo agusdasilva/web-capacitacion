@@ -1,6 +1,7 @@
 :root {
   --color-brand: #ba0001;
   --color-brand-hover: #a30000;
+  --color-header: #232323;
   --color-danger: #dc3545;
   --color-danger-hover: #b52e3a;
   --color-bg-gray: #bebebe;
@@ -8,4 +9,7 @@
   --color-light-gray: #f3f3f3;
   --color-black: #000000;
   --color-white: #ffffff;
+  --brand-background:
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+    url('/img/490927947_1196119232521308_3084333383543494440_n.jpg');
 }

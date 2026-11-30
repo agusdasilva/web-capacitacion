@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -31,6 +32,10 @@ export class LoginComponent {
 
     this.authService.login(email, password).subscribe({
       next: () => {
+        if (environment.demo) {
+          this.router.navigate(['/crm-demo']);
+          return;
+        }
         const usuario = this.authService.getUsuario();
         this.router.navigate([usuario.rol === 'admin' ? '/dashboard' : '/examenes']);
       },

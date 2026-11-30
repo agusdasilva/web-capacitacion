@@ -1,5 +1,7 @@
 # Plataforma de capacitación
 
+Esta copia incluye un [simulador local del CRM de El Águila](docs/simulador-crm.md), disponible con `npm run demo` en backend y frontend. Usa datos ficticios y no conecta WhatsApp; por defecto guarda el estado en memoria y, opcionalmente, lo persiste en MySQL (`CRM_DB_NAME`). El backend requiere Node 24: Node 26 no es compatible con la dependencia actual de `jsonwebtoken`.
+
 Este repositorio contiene una aplicación web dividida en **backend** y **frontend**.
 
 ## Backend

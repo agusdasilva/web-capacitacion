@@ -1,0 +1,236 @@
+<div class="crm-shell">
+  <header class="crm-header">
+    <img src="/img/logo-aguila.png" alt="El Águila Sanitarios" class="brand-logo" />
+    <nav class="main-nav" aria-label="Secciones del CRM">
+      <button type="button" [attr.aria-current]="view === 'bandeja' ? 'page' : null" (click)="switchView('bandeja')">{{ profile?.rol === 'expedicion' ? 'Expedición' : 'Bandeja' }}</button>
+      <button *ngIf="canAttend" type="button" [attr.aria-current]="view === 'clientes' ? 'page' : null" (click)="switchView('clientes')">Clientes</button>
+    </nav>
+
+    <div class="header-tools">
+      <div class="header-menu" *ngIf="canAttend" (click)="$event.stopPropagation()">
+        <button class="icon-button" type="button" title="Notificaciones"
+          [attr.aria-label]="unreadConversations.length ? 'Notificaciones, ' + unreadConversations.length + ' chats sin leer' : 'Notificaciones'"
+          [attr.aria-expanded]="openMenu === 'notifications'" (click)="toggleMenu('notifications')">
+          <span class="bell-icon" aria-hidden="true"></span>
+          <span class="notification-dot" *ngIf="unreadConversations.length" aria-hidden="true"></span>
+        </button>
+        <section class="dropdown notifications" aria-label="Mensajes sin leer" *ngIf="openMenu === 'notifications'">
+          <h2>Notificaciones</h2>
+          <p *ngIf="!unreadConversations.length">Estás al día.</p>
+          <button *ngFor="let item of unreadConversations; trackBy: trackId" type="button" [disabled]="busy" (click)="select(item.id)">
+            <strong>{{ item.client.nombre }}</strong>
+            <small>{{ item.unread }} sin leer</small>
+          </button>
+        </section>
+      </div>
+
+      <div class="header-menu" (click)="$event.stopPropagation()">
+        <button class="profile-button" type="button" [title]="profile ? roles[profile.rol] : 'Perfil'"
+          [attr.aria-label]="profile ? 'Perfil de ' + profile.nombre + ', ' + roles[profile.rol] : 'Perfil'"
+          [attr.aria-expanded]="openMenu === 'profile'" (click)="toggleMenu('profile')">
+          <span class="avatar" aria-hidden="true">{{ initials(profile?.nombre || 'Perfil') }}</span>
+          <span class="profile-name">{{ profile?.nombre || 'Perfil' }}</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+        <section class="dropdown profile-menu" aria-label="Perfil y simulación" *ngIf="openMenu === 'profile'">
+          <h2>Perfiles de prueba</h2>
+          <button *ngFor="let item of snapshot?.sellers; trackBy: trackId" type="button"
+            [attr.aria-pressed]="item.id === actorId" [disabled]="busy" (click)="switchProfile(item.id)">
+            <span class="profile-option"><strong>{{ roles[item.rol] }}</strong><small>{{ item.nombre }}</small></span>
+            <span *ngIf="item.id === actorId" aria-hidden="true">✓</span>
+          </button>
+          <div class="demo-actions" *ngIf="canAttend">
+            <small>Simulación · {{ snapshot?.businessPhone || 'DEMO-000' }}</small>
+            <button type="button" (click)="openSimulator()" [disabled]="!snapshot || busy">Simular mensaje entrante</button>
+            <button *ngIf="canReset" type="button" (click)="closeMenu(); showReset = true" [disabled]="!snapshot || busy">Restaurar ejemplos</button>
+          </div>
+        </section>
+      </div>
+
+      <button *ngIf="auth.isLoggedIn()" class="icon-button logout" type="button" aria-label="Cerrar sesión"
+        title="Cerrar sesión" (click)="auth.logout()"><span aria-hidden="true">⇥</span></button>
+    </div>
+  </header>
+
+  <div class="notice error" role="alert" *ngIf="offline">Sin conexión con el simulador. Reintentando…</div>
+  <div class="notice error" role="alert" *ngIf="error && !showSimulator">{{ error }}</div>
+  <div class="notice" role="status" *ngIf="feedback">{{ feedback }}</div>
+
+  <section class="workspace" [class.directory-view]="view === 'clientes'" [attr.data-pane]="pane"
+    [attr.aria-label]="view === 'bandeja' ? 'Bandeja compartida' : 'Clientes'" *ngIf="snapshot; else loading">
+    <aside class="inbox list-pane" aria-label="Lista de chats" *ngIf="view === 'bandeja'">
+      <div class="list-tools">
+        <input type="search" aria-label="Buscar chats" placeholder="Buscar chats" [(ngModel)]="search" />
+        <div class="tabs" *ngIf="canAttend" role="group" aria-label="Filtrar chats">
+          <button type="button" [attr.aria-pressed]="filter === 'todas'" (click)="filter = 'todas'">Todos</button>
+          <button type="button" [attr.aria-pressed]="filter === 'sin-asignar'" (click)="filter = 'sin-asignar'">Sin asignar</button>
+          <button type="button" [attr.aria-pressed]="filter === 'mias'" (click)="filter = 'mias'">Mis chats</button>
+        </div>
+      </div>
+      <div class="conversation-list">
+        <button type="button" class="conversation" *ngFor="let item of conversations; trackBy: trackId"
+          [disabled]="busy" [class.selected]="item.id === selectedId" (click)="select(item.id)"
+          [attr.aria-current]="item.id === selectedId ? 'true' : null">
+          <span class="avatar" aria-hidden="true">{{ initials(item.client.nombre) }}</span>
+          <span class="conversation-body">
+            <span class="conversation-line">
+              <strong [title]="item.client.nombre">{{ item.client.nombre }}</strong>
+              <time [attr.datetime]="item.updatedAt">{{ item.updatedAt | date:'HH:mm' }}</time>
+            </span>
+            <span class="conversation-line">
+              <span class="preview">{{ preview(item) }}</span>
+            <span class="unread" *ngIf="canAttend && item.unread" [attr.aria-label]="item.unread + ' sin leer'">{{ item.unread }}</span>
+            </span>
+          </span>
+        </button>
+        <p class="empty" *ngIf="!conversations.length">{{ canAttend || search ? 'No hay chats con este filtro.' : 'Las ventas ganadas aparecen acá.' }}</p>
+      </div>
+    </aside>
+
+    <div class="client-directory list-pane" *ngIf="view === 'clientes'">
+      <div class="list-tools">
+        <input type="search" aria-label="Buscar clientes" placeholder="Buscar clientes" [(ngModel)]="clientSearch" />
+      </div>
+      <div class="directory-list">
+        <button type="button" class="directory-row" *ngFor="let item of clients; trackBy: trackId"
+          [disabled]="busy" [class.selected]="item.id === selectedId" (click)="select(item.id, 'client')"
+          [attr.aria-current]="item.id === selectedId ? 'true' : null">
+          <span class="avatar" aria-hidden="true">{{ initials(item.client.nombre) }}</span>
+          <span class="directory-name"><strong>{{ item.client.nombre }}</strong><small>{{ item.client.telefono }}</small></span>
+          <span class="directory-type">{{ item.client.tipo }}</span>
+          <span class="directory-location">{{ item.client.localidad }}</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+        <p class="empty" *ngIf="!clients.length">No hay clientes para esa búsqueda.</p>
+      </div>
+    </div>
+
+    <section class="chat" aria-label="Conversación seleccionada" *ngIf="view === 'bandeja' && selected as current">
+      <div class="chat-heading">
+        <button type="button" class="icon-button mobile-back" aria-label="Volver a los chats"
+          title="Volver a los chats" (click)="showPane('list')"><span aria-hidden="true">←</span></button>
+        <h1>{{ current.client.nombre }}</h1>
+        <div class="chat-actions">
+          <button type="button" class="primary" *ngIf="canAttend && !current.assigneeId" (click)="take()" [disabled]="busy">Tomar</button>
+          <select *ngIf="canAssign; else assigneeLabel" aria-label="Responsable de la conversación" title="Responsable"
+            [ngModel]="current.assigneeId || ''" (ngModelChange)="assign($event)" [disabled]="busy">
+            <option value="">{{ current.assigneeId ? 'Sin asignar' : 'Asignar…' }}</option>
+            <option *ngFor="let item of assignees; trackBy: trackId" [value]="item.id">{{ item.nombre }}</option>
+          </select>
+          <ng-template #assigneeLabel><span class="chat-meta" *ngIf="current.assigneeId" title="Responsable">{{ sellerName(current.assigneeId) }}</span></ng-template>
+          <select *ngIf="canChangeStatus; else currentStatus" aria-label="Estado de la conversación" title="Estado"
+            [ngModel]="current.status" (ngModelChange)="changeStatus($event)" [disabled]="busy">
+            <option *ngFor="let status of statuses" [value]="status.value">{{ status.label }}</option>
+          </select>
+          <ng-template #currentStatus><span class="chat-meta" title="Estado">{{ statusLabel(current.status) }}</span></ng-template>
+          <button type="button" class="icon-button show-client" aria-label="Ver ficha del cliente"
+            title="Ver ficha del cliente" (click)="showPane('client')"><span class="card-icon" aria-hidden="true"></span></button>
+        </div>
+      </div>
+
+      <div class="messages" #messageList tabindex="0" aria-label="Historial de mensajes">
+        <ng-container *ngFor="let message of current.messages; let index = index; trackBy: trackId">
+          <div class="day-divider" *ngIf="index === 0 || (current.messages[index - 1].at | date:'yyyy-MM-dd') !== (message.at | date:'yyyy-MM-dd')">
+            <time [attr.datetime]="message.at">{{ message.at | date:'dd/MM/yyyy' }}</time>
+          </div>
+          <p class="system-message" *ngIf="message.kind === 'system'; else bubble">{{ message.text }}</p>
+          <ng-template #bubble>
+            <article class="bubble" [class.outgoing]="message.kind === 'outgoing'">
+              <p>{{ message.text }}</p>
+              <div class="message-meta">
+                <span *ngIf="message.kind === 'outgoing'">{{ sellerName(message.actorId) }}</span>
+                <time [attr.datetime]="message.at">{{ message.at | date:'HH:mm' }}</time>
+              </div>
+            </article>
+          </ng-template>
+        </ng-container>
+      </div>
+
+      <form class="composer" *ngIf="canAttend" (ngSubmit)="send()">
+        <label class="sr-only" for="reply">Mensaje</label>
+        <textarea id="reply" name="reply" [(ngModel)]="composer" maxlength="2000" rows="1"
+          [placeholder]="replyPlaceholder" [disabled]="!canReply || busy"
+          (keydown.control.enter)="send(); $event.preventDefault()"></textarea>
+        <button class="send-button icon-button" type="submit" aria-label="Enviar mensaje" title="Enviar mensaje"
+          [disabled]="!canReply || !composer.trim() || busy"><span class="send-icon" aria-hidden="true"></span></button>
+      </form>
+    </section>
+
+    <aside class="client-panel" *ngIf="selected && draft" aria-label="Ficha del cliente">
+      <div class="panel-title">
+        <button type="button" class="icon-button close-client" [attr.aria-label]="view === 'bandeja' ? 'Volver al chat' : 'Volver a clientes'"
+          (click)="showPane(view === 'bandeja' ? 'chat' : 'list')"><span aria-hidden="true">←</span></button>
+        <h2>Ficha del cliente</h2>
+        <button *ngIf="view === 'clientes'" type="button" class="secondary" (click)="select(selected.id)">Abrir chat</button>
+      </div>
+      <div class="client-fields">
+        <p class="client-phone">{{ draft.telefono }}</p>
+        <form (ngSubmit)="saveClient()" class="client-form">
+          <label>Nombre<input [disabled]="busy" [readOnly]="!canAttend" name="clientName" [(ngModel)]="draft.nombre" maxlength="120" required /></label>
+          <label>Tipo de cliente<select [disabled]="busy || !canAttend" name="clientType" [(ngModel)]="draft.tipo"><option *ngFor="let type of types">{{ type }}</option></select></label>
+          <label>Empresa<input [disabled]="busy" [readOnly]="!canAttend" name="company" [(ngModel)]="draft.empresa" maxlength="400" /></label>
+          <label>Localidad<input [disabled]="busy" [readOnly]="!canAttend" name="location" [(ngModel)]="draft.localidad" maxlength="400" /></label>
+          <label>Intereses<textarea [disabled]="busy" [readOnly]="!canAttend" name="interests" [(ngModel)]="draft.intereses" maxlength="400" rows="2"></textarea></label>
+          <button *ngIf="canAttend" type="submit" class="secondary" [disabled]="!dirty || !draft.nombre.trim() || busy">Guardar ficha</button>
+          <button type="button" class="reload-link" *ngIf="dirty" [disabled]="busy" (click)="reloadClient()">Descartar cambios y recargar ficha</button>
+        </form>
+        <section class="notes">
+          <h3>Notas internas</h3>
+          <div class="note-card" *ngFor="let item of selected.notes; trackBy: trackId">
+            <p>{{ item.text }}</p>
+            <small>{{ sellerName(item.actorId) }} · {{ item.at | date:'dd/MM HH:mm' }}</small>
+          </div>
+          <form (ngSubmit)="addNote()">
+            <label class="sr-only" for="note">Nueva nota interna</label>
+            <textarea id="note" [disabled]="busy" name="note" [(ngModel)]="note" maxlength="2000" rows="2" placeholder="Escribí una nota"></textarea>
+            <button type="submit" class="secondary" [disabled]="!note.trim() || busy">Agregar nota</button>
+          </form>
+        </section>
+      </div>
+    </aside>
+    <div class="empty chat-empty" *ngIf="view === 'bandeja' && !selected && canAttend">Elegí un chat para ver la conversación.</div>
+  </section>
+
+  <ng-template #loading><p class="loading">Cargando la bandeja…</p></ng-template>
+
+  <div class="modal-backdrop" *ngIf="showSimulator" (keydown.escape)="showSimulator = false">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="simulatorTitle">
+      <div class="modal-title">
+        <h2 id="simulatorTitle">Simular mensaje entrante</h2>
+        <button type="button" class="close" (click)="showSimulator = false" aria-label="Cerrar simulador">×</button>
+      </div>
+      <form (ngSubmit)="simulate()">
+        <label>Destino
+          <select name="target" [(ngModel)]="incomingTarget">
+            <option value="new">Crear un contacto de prueba</option>
+            <option *ngFor="let item of snapshot?.conversations; trackBy: trackId" [value]="item.id">{{ item.client.nombre }}</option>
+          </select>
+        </label>
+        <ng-container *ngIf="incomingTarget === 'new'">
+          <label>Nombre ficticio<input name="incomingName" [(ngModel)]="incomingName" maxlength="120" required /></label>
+          <label>Identificador ficticio
+            <input name="incomingPhone" [(ngModel)]="incomingPhone" pattern="DEMO-[0-9]{3,8}" required maxlength="20" />
+            <small>Usá DEMO- seguido de 3 a 8 números.</small>
+          </label>
+        </ng-container>
+        <label>Mensaje del cliente<textarea name="incomingText" [(ngModel)]="incomingText" rows="4" maxlength="2000" required></textarea></label>
+        <p class="modal-error" role="alert" *ngIf="error">{{ error }}</p>
+        <div class="modal-actions">
+          <button type="button" class="secondary" (click)="showSimulator = false">Cancelar</button>
+          <button type="submit" class="primary" [disabled]="busy || !incomingText.trim() || (incomingTarget === 'new' && !incomingName.trim())">Simular llegada</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="showReset" (keydown.escape)="showReset = false">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+      <h2 id="resetTitle">¿Restaurar los ejemplos?</h2>
+      <p>Se reemplazarán los datos de la simulación por los tres casos iniciales.</p>
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="showReset = false">Cancelar</button>
+        <button type="button" class="primary" (click)="reset()" [disabled]="busy">Restaurar ejemplos</button>
+      </div>
+    </section>
+  </div>
+</div>

@@ -16,8 +16,16 @@ app.use(express.json());
 app.use(cors());
 
 //Rutas
-const authRoutes = require('./routes/auth.routes');
-app.use('/api', authRoutes);
+const {createAuthRouter} = require('./routes/auth.routes');
+app.use('/api', createAuthRouter({
+  findUserByEmail: email => new Promise((resolve, reject) => {
+    db.query('SELECT * FROM usuarios WHERE email = ?', [email], (error, users) => {
+      if (error) reject(error);
+      else resolve(users[0]);
+    });
+  }),
+  jwtSecret: process.env.JWT_SECRET
+}));
 const usuariosRoutes = require('./routes/usuarios.routes');
 app.use('/api', usuariosRoutes);
 const examenesRoutes = require('./routes/examenes.routes');
@@ -40,6 +48,8 @@ const guiasVistasRoutes = require('./routes/guias_vistas.routes');
 app.use('/api', guiasVistasRoutes);
 const healthRoutes = require('./routes/health.routes');
 app.use('/api', healthRoutes);
+const notificacionesRoutes = require('./routes/notificaciones.routes');
+app.use('/api', notificacionesRoutes);
 
 
 
@@ -51,7 +61,11 @@ app.get('/', (req, res) => {
 });
 
 // Iniciar servidor
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`🟢 Servidor escuchando en http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`🟢 Servidor escuchando en http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

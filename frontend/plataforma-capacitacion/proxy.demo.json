@@ -1,0 +1,10 @@
+{
+  "/demo-api": {
+    "target": "http://127.0.0.1:3100",
+    "secure": false
+  },
+  "/demo-auth": {
+    "target": "http://127.0.0.1:3100",
+    "secure": false
+  }
+}

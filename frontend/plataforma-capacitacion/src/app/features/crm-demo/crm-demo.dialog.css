@@ -1,0 +1,80 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.modal {
+  width: min(100%, 30rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 2px solid var(--color-black);
+  border-radius: 8px;
+  background: var(--color-bg-gray);
+}
+
+.modal-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.modal h2 {
+  font-size: 1.375rem;
+}
+
+.modal > p {
+  margin: 0.75rem 0 1rem;
+}
+
+.modal label {
+  margin-bottom: 0.875rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1rem;
+}
+
+.modal-error {
+  color: #771818;
+  font-size: 0.8125rem;
+}
+
+.close {
+  padding: 0 0.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-black);
+  font-size: 1.625rem;
+  line-height: 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.reload-link {
+  padding: 0.375rem;
+  border: 0;
+  background: none;
+  color: #333;
+  font-size: 0.75rem;
+  text-decoration: underline;
+}

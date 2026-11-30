@@ -2,8 +2,11 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from './core/guards/auth.guard';
 import { AdminGuard } from './core/guards/admin.guard';
+import { demoRoutes } from './features/crm-demo/demo.routes';
 
 const routes: Routes = [
+  // Ruta de simulación solo en desarrollo. No altera el login ni se publica en producción.
+  ...demoRoutes,
   { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
 
   {
