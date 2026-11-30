@@ -1,0 +1,8 @@
+{
+  "name": "buffer-equal-constant-time",
+  "version": "1.0.1-node26.0",
+  "description": "Local Node 26-compatible replacement for buffer-equal-constant-time, used via npm overrides.",
+  "main": "index.js",
+  "license": "BSD-3-Clause",
+  "private": true
+}
