@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "engines": {
-    "node": ">=24 <26"
+    "node": ">=24"
   },
   "scripts": {
     "start": "node app.js",
@@ -16,10 +16,14 @@
   "description": "",
   "dependencies": {
     "bcryptjs": "^3.0.2",
+    "buffer-equal-constant-time": "file:vendor/buffer-equal-constant-time",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^5.1.0",
-    "jsonwebtoken": "^9.0.2",
+    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.14.0"
+  },
+  "overrides": {
+    "buffer-equal-constant-time": "$buffer-equal-constant-time"
   }
 }

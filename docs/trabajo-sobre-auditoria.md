@@ -67,6 +67,8 @@ En esta máquina el Node predeterminado es 26.5.0. La dependencia de JWT version
 
 La ubicación del runtime de Codex puede cambiar. No se actualizaron dependencias ni se modificó el Node global. Antes de alojar la aplicación se debe fijar y reproducir una versión compatible.
 
+Desde el 30/11/2026 el backend también corre en Node 26 (ver `docs/simulador-crm.md`).
+
 ## Límites y pendientes
 
 No se identificó una instalación local disponible de MySQL/MariaDB en PATH, servicios o ubicaciones habituales. No se abrió una base de catálogo, no se ejecutó `Db.sql` ni se modificaron datos reales. `/api/health` solo confirma el proceso HTTP; no acredita que MySQL funcione.

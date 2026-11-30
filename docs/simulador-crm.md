@@ -38,7 +38,7 @@ $crmData = Join-Path $crmLocal 'mysql-data'
 & (Join-Path $crmMysql 'bin/mysqld.exe') --no-defaults --console "--basedir=$crmMysql" "--datadir=$crmData" --bind-address=127.0.0.1 --port=33306 --mysqlx=OFF
 ```
 
-Abrir otras dos terminales en la copia local del proyecto. Usar Node 24 para el backend con ingreso habilitado:
+Abrir otras dos terminales en la copia local del proyecto. Usar Node 24 o superior para el backend con ingreso habilitado:
 
 ```powershell
 cd C:\Users\Usuario\Documents\el-aguila-crm\backend
@@ -52,7 +52,7 @@ npm run demo
 
 Después abrir http://127.0.0.1:4200/crm-demo. Mantener las terminales en ejecución. Los puertos locales son 33306 para MySQL, 3100 para el backend y 4200 para Angular.
 
-Para habilitar el formulario de ingreso de la demo, iniciá el servidor de demo con Node 24 y definí `DEMO_LOGIN_PASSWORD` en esa terminal antes de ejecutar `npm run demo`. El correo predeterminado es `demo@elaguila.test`. Podés cambiarlo mediante `DEMO_LOGIN_EMAIL`. El usuario vive en memoria y se autentica desde http://127.0.0.1:4200/auth/login. La configuración de frontend `demo` dirige ese formulario al servidor local y abre la bandeja al ingresar.
+Para habilitar el formulario de ingreso de la demo, iniciá el servidor de demo con Node 24 o superior y definí `DEMO_LOGIN_PASSWORD` en esa terminal antes de ejecutar `npm run demo`. El correo predeterminado es `demo@elaguila.test`. Podés cambiarlo mediante `DEMO_LOGIN_EMAIL`. El usuario vive en memoria y se autentica desde http://127.0.0.1:4200/auth/login. La configuración de frontend `demo` dirige ese formulario al servidor local y abre la bandeja al ingresar.
 
 Para usar otra base MySQL, crear un esquema exclusivo para la demo y configurar `CRM_DB_NAME`, `CRM_DB_USER` y `CRM_DB_PASSWORD`. `CRM_DB_HOST` y `CRM_DB_PORT` tienen como valores predeterminados `127.0.0.1` y `3306`. El usuario de la base necesita permisos `CREATE`, `SELECT`, `INSERT` y `UPDATE` en ese esquema. Ejecutar `npm run demo` sin `CRM_DB_NAME` abre una demo temporal en memoria. El ingreso usa la dependencia JWT que necesita el runtime compatible descrito en `trabajo-sobre-auditoria.md`.
 
@@ -97,6 +97,6 @@ Captura de la versión probada: `crm-demo.jpg`.
 ## Reverificación del 30 de noviembre de 2026
 
 - Backend con Node 24.22.1: 35/35 aprobadas (16 de acceso y 19 del simulador).
-- Backend con Node 26.5.0: `access.test.js` no carga porque `buffer-equal-constant-time` 1.0.1 (vía `jsonwebtoken` 9.0.2, `jws` y `jwa` 1.4.1) usa `SlowBuffer`, que Node 26 eliminó. Por eso el backend declara `engines` en `>=24 <26`.
+- Backend con Node 26.5.0: 35/35 aprobadas y 1 omitida (la prueba de MySQL, porque el servidor estaba detenido). Node 26 ahora funciona gracias a `jsonwebtoken` 9.0.3 más un override de npm que reemplaza `buffer-equal-constant-time` por la copia local `backend/vendor/buffer-equal-constant-time`, que usa `crypto.timingSafeEqual` en vez de `SlowBuffer` (eliminado en Node 26). Por eso `engines` pasó a `>=24`. Una firma alterada sigue fallando con `JsonWebTokenError: invalid signature`.
 - Frontend: 16/16 pruebas en Chrome Headless; el build de producción sale bien sin el componente de demo (solo queda la ruta `/crm-demo` en la redirección del login y en el getter `isDemo`) y `ng build --configuration demo` también compila.
 - La prueba de MySQL no se volvió a correr porque el servidor local estaba detenido.
